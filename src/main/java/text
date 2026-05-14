@@ -1,0 +1,90 @@
+Phần 1 – Phân tích Logic Web Service “Thần đèn”
+1. Thiết kế API Endpoints
+
+Hệ thống có 3 điều ước tương ứng với 3 API khác nhau:
+
+Điều ước	HTTP Method	Endpoint	Chức năng
+Điều ước 1	POST	/api/wishes/item	Tạo vật phẩm thần kỳ
+Điều ước 2	PUT	/api/wishes/status/{id}	Thay đổi trạng thái vật phẩm
+Điều ước 3	GET	/api/wishes/fact	Trả về thông tin ngẫu nhiên
+
+Ngoài ra có thêm:
+
+Endpoint	Method	Chức năng
+/api/wishes/history	GET	Xem lịch sử điều ước
+2. HTTP Status Codes phù hợp
+Thành công
+Trường hợp	HTTP Code
+Tạo thành công	201 Created
+Cập nhật thành công	200 OK
+Lấy dữ liệu thành công	200 OK
+Lỗi nghiệp vụ (Business Logic Error)
+Hết lượt ước
+{
+  "message": "Thần đèn đã hết lượt ước!"
+}
+
+HTTP:
+
+403 Forbidden
+Điều ước bị cấm
+
+Ví dụ:
+
+“Cho tôi thêm 100 điều ước nữa”
+
+Response:
+
+{
+  "message": "Điều ước này bị cấm!"
+}
+
+HTTP:
+
+403 Forbidden
+Dữ liệu không hợp lệ
+
+Ví dụ thiếu tên item:
+
+{
+  "message": "Tên vật phẩm không được để trống"
+}
+
+HTTP:
+
+400 Bad Request
+3. Quản lý trạng thái số lượt ước
+
+Dùng biến static:
+
+private static int remainingWishes = 3;
+
+Mỗi lần API hợp lệ được gọi:
+
+remainingWishes--;
+
+Nếu:
+
+remainingWishes <= 0
+
+→ từ chối mọi request tiếp theo.
+
+4. Lưu lịch sử điều ước
+
+Dùng List<String> lưu trong memory:
+
+private static List<String> history = new ArrayList<>();
+
+Ví dụ dữ liệu:
+
+[
+ "Tạo kiếm thần thành công",
+ "Đổi trạng thái item #1",
+ "Điều ước thứ 4 bị từ chối"
+]
+
+API:
+
+GET /api/wishes/history
+
+trả về toàn bộ lịch sử.
